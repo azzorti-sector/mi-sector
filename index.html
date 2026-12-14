@@ -773,6 +773,7 @@ function drawResult(r,c){lay.clearLayers();map.setMaxBounds(null);map.setMinZoom
   else b=L.latLng(ll).toBounds(1200);
   L.circle(ll,{radius:c.accuracy,color:'#1f6fe5',weight:1.5,fillColor:'#1f6fe5',fillOpacity:.12,interactive:false}).addTo(lay);
   L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f6fe5',fillOpacity:1,interactive:false}).addTo(lay);
+
   const mob=matchMedia('(max-width:700px)').matches;
   map.fitBounds(b,{paddingTopLeft:mob?[20,20]:[400,30],paddingBottomRight:mob?[20,Math.round(innerHeight*.45)]:[30,30],maxZoom:17});
   setTimeout(()=>{map.setMaxBounds(b.pad(.35));map.setMinZoom(Math.max(3,map.getZoom()-1))},350)}
@@ -805,7 +806,7 @@ async function run(){if(busy)return;busy=true;$('#go').disabled=true;
         <div class="mut">${acc} · a ${fm(r.borde_m)} del borde del sector${near?'<br><span class="warn">Estás muy cerca del borde: si el GPS no es preciso podría corresponder al sector vecino. Vuelve a ubicarte en un lugar abierto.</span>':''}</div>
         <div class="row"><button class="btn y" id="again">${PIN.replace('15','16').replace('15','16')}Actualizar ubicación</button></div>`)}
       $('#again').onclick=run;
-      reverse(c.latitude,c.longitude).then(a=>{const d=$('#dir');if(d)d.textContent=a||'No se encontró la dirección de este punto.'});
+      (r.direccion?Promise.resolve(r.direccion):reverse(c.latitude,c.longitude)).then(a=>{const d=$('#dir');if(d)d.textContent=a||'No se encontró la dirección de este punto.'});
       return}
   }finally{busy=false;$('#go').disabled=false}}
 $('#go').onclick=run;
